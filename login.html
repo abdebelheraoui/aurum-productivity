@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sign In — AURUM Productivity Atelier</title>
+  <meta name="theme-color" content="#0b0a08">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AURUM">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Jost:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .auth-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 38px 32px 32px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(22, 19, 14, 0.96), rgba(14, 12, 9, 0.98));
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(240, 217, 140, 0.14);
+      position: relative;
+    }
+
+    .auth-card::before,
+    .auth-card::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--gold);
+      border-style: solid;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .auth-card::before {
+      top: 10px;
+      left: 10px;
+      border-width: 1.5px 0 0 1.5px;
+    }
+
+    .auth-card::after {
+      bottom: 10px;
+      right: 10px;
+      border-width: 0 1.5px 1.5px 0;
+    }
+
+    .auth-emblem {
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-title {
+      font-family: 'Cinzel', serif;
+      font-size: 28px;
+      letter-spacing: 0.22em;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .auth-sub {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 18px;
+    }
+
+    .auth-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 17px;
+      color: var(--ink-dim);
+      line-height: 1.45;
+      margin-bottom: 22px;
+      padding: 0 6px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: 0;
+      color: var(--ink-dim);
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      border-radius: 6px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .auth-tab.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      text-align: left;
+    }
+
+    .auth-form .field {
+      margin-bottom: 0;
+    }
+
+    .auth-form input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: rgba(11, 10, 8, 0.85);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .auth-form input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+    }
+
+    .auth-submit {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 18px;
+      justify-content: center;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .auth-submit:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .auth-msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      display: none;
+      text-align: left;
+    }
+
+    .auth-msg.show {
+      display: block;
+    }
+
+    .auth-msg.error {
+      border: 1px solid rgba(207, 106, 85, 0.45);
+      background: rgba(207, 106, 85, 0.1);
+      color: #f0a494;
+    }
+
+    .auth-msg.success {
+      border: 1px solid rgba(70, 178, 115, 0.45);
+      background: rgba(70, 178, 115, 0.12);
+      color: #9de2b9;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0 16px;
+      color: var(--ink-faint);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .auth-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .auth-feat {
+      padding: 10px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.015);
+      font-size: 11px;
+      color: var(--ink-dim);
+      letter-spacing: 0.04em;
+    }
+
+    .auth-feat strong {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    .auth-foot {
+      margin-top: 18px;
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      line-height: 1.5;
+    }
+
+    .install-row {
+      margin-top: 14px;
+      display: none;
+    }
+
+    .install-row.show {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-emblem">
+        <svg width="64" height="64" viewBox="0 0 44 44" aria-hidden="true">
+          <rect x="10" y="10" width="24" height="24" transform="rotate(45 22 22)" fill="none" stroke="#d4af37"
+            stroke-width="1.5" />
+          <rect x="15.5" y="15.5" width="13" height="13" transform="rotate(45 22 22)" fill="none" stroke="#8a6d2a"
+            stroke-width="1" />
+          <text x="22" y="26.5" text-anchor="middle" font-family="Cinzel,serif" font-size="12" fill="#d4af37">A</text>
+        </svg>
+      </div>
+      <div class="auth-title">AURUM</div>
+      <div class="auth-sub">Productivity Atelier</div>
+      <p class="auth-quote">“Order and simplification are the first steps toward the mastery of any subject.”</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-mode="signin" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" class="auth-tab" data-mode="signup" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <form class="auth-form" id="authForm" autocomplete="on">
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="authEmail" name="email" placeholder="you@example.com" required autocomplete="email">
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="authPassword" name="password" placeholder="At least 6 characters" minlength="6"
+            required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn-gold auth-submit" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <div class="auth-msg" id="authMsg" role="alert"></div>
+
+      <div class="install-row" id="installRow">
+        <button type="button" class="btn-ghost sm" id="loginInstallBtn">Install AURUM App</button>
+      </div>
+
+      <div class="auth-divider">Private Workspace</div>
+      <div class="auth-features">
+        <div class="auth-feat"><strong>Synced</strong>Cloud backup</div>
+        <div class="auth-feat"><strong>Private</strong>Row security</div>
+        <div class="auth-feat"><strong>Mobile</strong>Installable PWA</div>
+      </div>
+
+      <p class="auth-foot">Sign in with your email and password to access your daily route, habits, ventures, library,
+        and vault across all your devices.</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    (function () {
+      let mode = 'signin';
+      const tabs = [...document.querySelectorAll('.auth-tab')];
+      const form = document.getElementById('authForm');
+      const emailInput = document.getElementById('authEmail');
+      const passwordInput = document.getElementById('authPassword');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const msgBox = document.getElementById('authMsg');
+
+      function setMsg(text, type = 'error') {
+        if (!text) {
+          msgBox.textContent = '';
+          msgBox.className = 'auth-msg';
+          return;
+        }
+        msgBox.textContent = text;
+        msgBox.className = `auth-msg show ${type}`;
+      }
+
+      function setMode(next) {
+        mode = next;
+        tabs.forEach(t => {
+          const active = t.dataset.mode === mode;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        submitBtn.textContent = mode === 'signin' ? 'Sign In' : 'Create Account';
+        passwordInput.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+        setMsg('');
+      }
+
+      tabs.forEach(t => t.addEventListener('click', () => setMode(t.dataset.mode)));
+
+      if (window.AurumCloud) {
+        window.AurumCloud.getSession()
+          .then(session => {
+            if (session) {
+              window.location.replace('index.html');
+            }
+          })
+          .catch(err => console.error(err));
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlErr = params.get('error_description') || params.get('error');
+      if (urlErr) setMsg(decodeURIComponent(urlErr), 'error');
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!window.AurumCloud) {
+          setMsg('Supabase client failed to load. Check your internet connection and reload.', 'error');
+          return;
+        }
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        if (!email || !password) return;
+
+        setMsg('');
+        submitBtn.disabled = true;
+        submitBtn.textContent = mode === 'signin' ? 'Signing in…' : 'Creating account…';
+
+        try {
+          if (mode === 'signin') {
+            await window.AurumCloud.signInWithEmail(email, password);
+            window.location.replace('index.html');
+          } else {
+            const data = await window.AurumCloud.signUpWithEmail(email, password);
+            if (data.session) {
+              window.location.replace('index.html');
+            } else {
+              setMsg('Account created! Check your email inbox to confirm your address, then sign in.', 'success');
+              setMode('signin');
+              emailInput.value = email;
+              passwordInput.value = '';
+            }
+          }
+        } catch (err) {
+          setMsg(err?.message || 'Authentication failed. Please check your credentials and try again.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = mode === 'signin' ? 'Sign In' : 'Create Account';
+        }
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => { });
+      }
+
+      let deferredPrompt = null;
+      const installRow = document.getElementById('installRow');
+      const installBtn = document.getElementById('loginInstallBtn');
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installRow.classList.add('show');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installRow.classList.remove('show');
+      });
+    })();
+  </script>
+</body>
+
+</html>

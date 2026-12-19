@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AURUM — Productivity Atelier</title>
+  <meta name="theme-color" content="#0b0a08">
+  <meta name="description" content="AURUM — Personal productivity atelier for daily tasks, habits, ventures, library links, and vault.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AURUM">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Jost:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <aside id="sidebar">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 44 44">
+        <rect x="10" y="10" width="24" height="24" transform="rotate(45 22 22)" fill="none" stroke="#d4af37"
+          stroke-width="1.5" />
+        <rect x="15.5" y="15.5" width="13" height="13" transform="rotate(45 22 22)" fill="none" stroke="#8a6d2a"
+          stroke-width="1" />
+        <text x="22" y="26.5" text-anchor="middle" font-family="Cinzel,serif" font-size="12" fill="#d4af37">A</text>
+      </svg>
+      <div class="brand-t"><b>AURUM</b><span>Productivity Atelier</span></div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-action="nav" data-page="today"><span class="num">01</span><i
+          data-lucide="sun-medium"></i><span class="nav-label">Today</span></button>
+      <button class="nav-item" data-action="nav" data-page="habits"><span class="num">02</span><i
+          data-lucide="flame"></i><span class="nav-label">Habits</span></button>
+      <button class="nav-item" data-action="nav" data-page="ventures"><span class="num">03</span><i
+          data-lucide="flag"></i><span class="nav-label">Ventures</span></button>
+      <button class="nav-item" data-action="nav" data-page="library"><span class="num">04</span><i
+          data-lucide="library"></i><span class="nav-label">Library</span></button>
+      <button class="nav-item" data-action="nav" data-page="vault"><span class="num">05</span><i
+          data-lucide="shield"></i><span class="nav-label">Vault</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="level">
+        <div class="level-ring" id="levelRing"></div>
+        <div class="level-info">
+          <b id="levelRank">Novice</b>
+          <span id="levelXp">0 XP</span>
+          <div class="level-bar"><i id="levelFill" style="width:0%"></i></div>
+        </div>
+      </div>
+      <div class="tools">
+        <button class="icon-btn s" id="pwaInstallBtn" data-action="pwa-install" title="Install mobile app" hidden><i data-lucide="smartphone"></i></button>
+        <button class="icon-btn s" data-action="export" title="Export backup"><i data-lucide="download"></i></button>
+        <button class="icon-btn s" data-action="import" title="Import backup"><i data-lucide="upload"></i></button>
+        <button class="icon-btn s" data-action="reset" title="Erase all data"><i data-lucide="rotate-ccw"></i></button>
+      </div>
+      <div class="account-bar" id="accountBar" hidden>
+        <img class="acc-avatar" id="accAvatar" src="" alt="" hidden>
+        <div class="acc-meta">
+          <b id="accName">Account</b>
+          <span id="accEmail"></span>
+        </div>
+        <span class="sync-dot" id="syncStatus" data-state="synced" title="Synced to cloud"></span>
+        <button class="icon-btn s" data-action="logout" title="Sign out"><i data-lucide="log-out"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="page-head">
+      <div class="ph-left">
+        <div class="overline" id="pageOver"></div>
+        <h1 id="pageTitle"></h1>
+      </div>
+      <div class="ph-right">
+        <div class="hd-day" id="hdDay"></div>
+        <div class="hd-date" id="hdDate"></div>
+      </div>
+    </header>
+
+    <div class="quote-bar">
+      <span class="qmark">“</span>
+      <span class="q-text" id="dailyQuote"></span>
+      <span class="who" id="quoteWho"></span>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== TODAY ===== -->
+      <section class="page active" data-page="today">
+        <div class="deco-card route-panel">
+          <div class="route-side">
+            <div id="todayRing"></div>
+            <span class="route-side-cap">Daily Progress</span>
+          </div>
+          <div class="route-main">
+            <div class="route-title"><span>Today’s Route</span><span id="routeMeta"></span></div>
+            <div id="routeHost"></div>
+            <div class="route-legend">
+              <span><i class="lg-pend"></i>Pending station</span>
+              <span><i class="lg-done"></i>Cleared station</span>
+              <span><i class="lg-mark"></i>Your position</span>
+            </div>
+          </div>
+        </div>
+
+        <form class="quick-add" data-action="task-add" autocomplete="off">
+          <div class="qa-main">
+            <input name="title" placeholder="Chart a new task for today…" maxlength="120">
+            <button type="button" class="icon-btn" data-action="qa-desc" title="Add a description"><i
+                data-lucide="align-left"></i></button>
+            <button class="btn-gold" type="submit">Add</button>
+          </div>
+          <textarea class="qa-desc" name="desc" rows="2" placeholder="Description (optional)…"></textarea>
+        </form>
+
+        <div class="empty" id="todayEmpty">
+          <svg class="orn" width="120" height="60" viewBox="0 0 120 60">
+            <line x1="0" y1="30" x2="36" y2="30" stroke="#8a6d2a" stroke-width="1" />
+            <line x1="84" y1="30" x2="120" y2="30" stroke="#8a6d2a" stroke-width="1" />
+            <rect x="45" y="15" width="30" height="30" fill="none" stroke="#d4af37" stroke-width="1.2"
+              transform="rotate(45 60 30)" />
+            <rect x="52" y="22" width="16" height="16" fill="none" stroke="#8a6d2a" stroke-width="1"
+              transform="rotate(45 60 30)" />
+            <circle cx="60" cy="30" r="2.5" fill="#d4af37" />
+          </svg>
+          <p class="e-title">Nothing charted yet</p>
+          <p class="e-sub">Add your first task above — every great route begins with a single station.</p>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+      </section>
+
+      <!-- ===== HABITS ===== -->
+      <section class="page" data-page="habits">
+        <div class="toolbar">
+          <div class="month-nav">
+            <button class="icon-btn" data-action="month-prev" title="Previous month"><i
+                data-lucide="chevron-left"></i></button>
+            <span id="monthLabel"></span>
+            <button class="icon-btn" id="monthNext" data-action="month-next" title="Next month"><i
+                data-lucide="chevron-right"></i></button>
+            <button class="btn-ghost sm" data-action="month-today">Today</button>
+          </div>
+          <span class="grow"></span>
+          <button class="btn-gold" data-action="habit-new"><i data-lucide="plus"></i>New Habit</button>
+        </div>
+        <div class="sec-label">Daily Habits</div>
+        <div class="grid" id="habitDaily"></div>
+        <div class="sec-label">Weekly Habits</div>
+        <div class="grid" id="habitWeekly"></div>
+      </section>
+
+      <!-- ===== VENTURES ===== -->
+      <section class="page" data-page="ventures">
+        <div class="toolbar">
+          <div class="vtabs">
+            <button class="vtab active" data-action="vtab" data-tab="projects"><i data-lucide="flag"></i>Projects <b
+                id="cProj">0</b></button>
+            <button class="vtab" data-action="vtab" data-tab="challenges"><i data-lucide="trophy"></i>Challenges <b
+                id="cChal">0</b></button>
+          </div>
+          <span class="grow"></span>
+          <button class="btn-gold" id="vAdd" data-action="v-add"><i data-lucide="plus"></i><span id="vAddLabel">New
+              Project</span></button>
+        </div>
+        <div id="ventureBody"></div>
+      </section>
+
+      <!-- ===== LIBRARY ===== -->
+      <section class="page" data-page="library">
+        <div class="toolbar">
+          <div class="search"><i data-lucide="search"></i><input id="libSearch"
+              placeholder="Search title, description or URL…" autocomplete="off"></div>
+          <div class="chips" id="libChips"></div>
+          <label class="check"><input type="checkbox" id="libHideVisited"><span class="box"></span>Hide visited</label>
+          <span class="grow"></span>
+          <span class="lib-count" id="libCount"></span>
+          <button class="btn-gold" data-action="link-new"><i data-lucide="plus"></i>Save Link</button>
+        </div>
+        <div class="grid" id="linkGrid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+      </section>
+
+      <!-- ===== VAULT ===== -->
+      <section class="page" data-page="vault">
+        <div class="toolbar">
+          <div class="search"><i data-lucide="search"></i><input id="vaultSearch" placeholder="Search your vault…"
+              autocomplete="off"></div>
+          <span class="grow"></span>
+          <button class="btn-ghost" data-action="contact-new"><i data-lucide="user"></i>Contact</button>
+          <button class="btn-gold" data-action="account-new"><i data-lucide="key"></i>Account</button>
+        </div>
+        <div class="sec-label">Contacts</div>
+        <div class="grid" id="contactGrid" style="grid-template-columns:repeat(auto-fill,minmax(310px,1fr))"></div>
+        <div class="sec-label">Accounts</div>
+        <div class="grid" id="accountGrid" style="grid-template-columns:repeat(auto-fill,minmax(310px,1fr))"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav id="mobileNav" aria-label="Mobile navigation">
+    <button class="mnav-item active" data-action="nav" data-page="today"><i data-lucide="sun-medium"></i><span>Today</span></button>
+    <button class="mnav-item" data-action="nav" data-page="habits"><i data-lucide="flame"></i><span>Habits</span></button>
+    <button class="mnav-item" data-action="nav" data-page="ventures"><i data-lucide="flag"></i><span>Ventures</span></button>
+    <button class="mnav-item" data-action="nav" data-page="library"><i data-lucide="library"></i><span>Library</span></button>
+    <button class="mnav-item" data-action="nav" data-page="vault"><i data-lucide="shield"></i><span>Vault</span></button>
+  </nav>
+
+  <div id="toasts"></div>
+  <canvas id="fx"></canvas>
+  <div id="modalRoot"></div>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="supabase-client.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
